@@ -62,6 +62,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.data_factory_dataset_azure_blobs : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_factory_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.data_factory_dataset_azure_blobs : (
         length(v.linked_service_name) > 0
       )
     ])
@@ -113,7 +121,7 @@ EOT
         v.schema_column == null || alltrue([for item in v.schema_column : (item.type == null || (contains(["Byte", "Byte[]", "Boolean", "Date", "DateTime", "DateTimeOffset", "Decimal", "Double", "Guid", "Int16", "Int32", "Int64", "Single", "String", "TimeSpan"], item.type)))])
       )
     ])
-    error_message = "must be one of: Byte, Byte[], Boolean, Date, DateTime, DateTimeOffset, Decimal, Double, Guid, Int16, Int32, Int64, Single, String, TimeSpan"
+    error_message = "must be one of: \"Byte\", \"Byte[]\", \"Boolean\", \"Date\", \"DateTime\", \"DateTimeOffset\", \"Decimal\", \"Double\", \"Guid\", \"Int16\", \"Int32\", \"Int64\", \"Single\", \"String\", \"TimeSpan\""
   }
   validation {
     condition = alltrue([
@@ -123,6 +131,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
